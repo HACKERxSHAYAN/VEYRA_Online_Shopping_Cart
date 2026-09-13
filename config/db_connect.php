@@ -5,9 +5,23 @@
 */
 
 if (session_status() == PHP_SESSION_NONE) {
+    /*
+        Use a project-specific session name so VEYRA cannot collide with
+        another PHP application running on the same local server.
+    */
+    session_name('VEYRA_SESSION');
+
+    /*
+        Keep one VEYRA login session available to every folder.
+        The explicit root path is important because the application uses
+        separate admin/, employee/ and customer/ folders.
+    */
     session_set_cookie_params(array(
-        'httponly' => true,
+        'lifetime' => 0,
+        'path' => '/',
+        'domain' => '',
         'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] != 'off'),
+        'httponly' => true,
         'samesite' => 'Lax'
     ));
     session_start();

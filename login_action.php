@@ -53,6 +53,7 @@ if ($login_type == 'employee') {
             $_SESSION['role'] = 'employee';
             $_SESSION['is_employee'] = true;
             audit_log($conn, 'login', 'employee', $employee['id'], 'Employee login successful.');
+            session_write_close();
             header('Location: employee/employee_dashboard.php');
             exit();
         }
@@ -95,6 +96,7 @@ if ($login_type == 'employee') {
             $_SESSION['is_employee'] = false;
             audit_log($conn, 'login', $user['role'], $user['id'], 'User login successful.');
 
+            session_write_close();
             if ($user['role'] == 'admin') {
                 header('Location: admin/admin_dashboard.php');
             } else {

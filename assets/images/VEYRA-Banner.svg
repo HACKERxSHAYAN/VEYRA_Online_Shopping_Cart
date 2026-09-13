@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="100%" height="100%">
+  <defs>
+    <!-- Deep Burgundy Ambient Glows -->
+    <radialGradient id="burgundyGlowLeft" cx="20%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8F1538" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#07070B" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="burgundyGlowRight" cx="80%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8F1538" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#07070B" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Champagne Gold Gradient for Text -->
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F1D88B" />
+      <stop offset="50%" stop-color="#FFF2C8" />
+      <stop offset="100%" stop-color="#D9B65A" />
+    </linearGradient>
+
+    <!-- Glassmorphism Border Gradient -->
+    <linearGradient id="glassBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F1D88B" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.05"/>
+    </linearGradient>
+
+    <!-- Drop Shadow for Glass Card -->
+    <filter id="glassShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="15" stdDeviation="20" flood-color="#000000" flood-opacity="0.8"/>
+    </filter>
+  </defs>
+
+  <!-- Base Obsidian Dark Background -->
+  <rect width="1200" height="400" fill="#07070B"/>
+
+  <!-- Ambient Burgundy Lights -->
+  <circle cx="200" cy="200" r="500" fill="url(#burgundyGlowLeft)"/>
+  <circle cx="1000" cy="200" r="500" fill="url(#burgundyGlowRight)"/>
+
+  <!-- Glassmorphism Center Panel -->
+  <rect x="200" y="80" width="800" height="240" rx="16" fill="#140a10" fill-opacity="0.45" stroke="url(#glassBorder)" stroke-width="1.5" filter="url(#glassShadow)"/>
+
+  <!-- Top and Bottom Accent Lines -->
+  <line x1="450" y1="125" x2="750" y2="125" stroke="#F1D88B" stroke-width="1" stroke-opacity="0.3"/>
+  <circle cx="600" cy="125" r="3" fill="#F1D88B"/>
+  
+  <line x1="450" y1="275" x2="750" y2="275" stroke="#F1D88B" stroke-width="1" stroke-opacity="0.3"/>
+  <circle cx="600" cy="275" r="3" fill="#F1D88B"/>
+
+  <!-- Main VEYRA Title -->
+  <text x="600" y="210" font-family="'Playfair Display', Georgia, serif" font-size="76" font-weight="700" letter-spacing="16" fill="url(#goldGrad)" text-anchor="middle">
+    VEYRA
+  </text>
+
+  <!-- Subtitle -->
+  <text x="600" y="255" font-family="'DM Sans', system-ui, sans-serif" font-size="16" font-weight="600" letter-spacing="10" fill="#A9A5AE" text-anchor="middle">
+    ONLINE SHOPPING CART
+  </text>
+  
+  <!-- Luxury Sparkle Accents -->
+  <!-- Left Sparkle -->
+  <path d="M 280 140 Q 290 140 290 130 Q 290 140 300 140 Q 290 140 290 150 Q 290 140 280 140" fill="#F1D88B" opacity="0.9"/>
+  <!-- Right Sparkle -->
+  <path d="M 900 260 Q 910 260 910 250 Q 910 260 920 260 Q 910 260 910 270 Q 910 260 900 260" fill="#F1D88B" opacity="0.9"/>
+</svg>

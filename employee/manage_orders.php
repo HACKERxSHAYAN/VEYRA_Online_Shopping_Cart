@@ -174,6 +174,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
 $q = isset($_GET['q']) ? trim($_GET['q']) : '';
 $status = isset($_GET['status']) ? trim($_GET['status']) : '';
+$view = isset($_GET['view']) ? trim($_GET['view']) : '';
+$activeNav = 'queue';
+if($status=='Dispatched'){$activeNav='dispatch';} else if($status=='Out for Delivery'){$activeNav='delivery';} else if($status=='Delivered'){$activeNav='delivered';} else if($view=='followups'){$activeNav='followups';}
 $search_sql = '';
 if ($q != '') {
     $safe_q = mysqli_real_escape_string($conn, $q);
@@ -226,10 +229,12 @@ if ($note_result) {
 <!doctype html>
 <html lang="en">
 <head>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VEYRA — Employee Operations</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
 <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="../assets/css/finishing-touches.css">
 </head>
 <body class="dashboard-body">
 <div class="dashboard-app">
@@ -239,14 +244,14 @@ if ($note_result) {
     <div class="dash-section-label">Operations</div>
     <nav class="dash-nav">
         <a href="employee_dashboard.php"><span><i class="dash-icon">⌂</i>Command Center</span></a>
-        <a class="active" href="manage_orders.php"><span><i class="dash-icon">▣</i>Order Queue</span><span class="count"><?php echo count($orders); ?></span></a>
-        <a href="manage_orders.php?status=Dispatched"><span><i class="dash-icon">➤</i>Dispatch Center</span></a>
-        <a href="manage_orders.php?status=Out+for+Delivery"><span><i class="dash-icon">➜</i>Delivery Updates</span></a>
-        <a href="manage_orders.php?status=Delivered"><span><i class="dash-icon">✓</i>Delivered</span></a>
+        <a class="<?php echo $activeNav=='queue'?'active':''; ?> veyra-glow-link" href="manage_orders.php"><span><i class="dash-icon">▣</i>Order Queue</span><span class="count"><?php echo count($orders); ?></span></a>
+        <a class="<?php echo $activeNav=='dispatch'?'active':''; ?> veyra-glow-link" href="manage_orders.php?status=Dispatched"><span><i class="dash-icon">➤</i>Dispatch Center</span></a>
+        <a class="<?php echo $activeNav=='delivery'?'active':''; ?> veyra-glow-link" href="manage_orders.php?status=Out+for+Delivery"><span><i class="dash-icon">➜</i>Delivery Updates</span></a>
+        <a class="<?php echo $activeNav=='delivered'?'active':''; ?> veyra-glow-link" href="manage_orders.php?status=Delivered"><span><i class="dash-icon">✓</i>Delivered</span></a>
     </nav>
     <div class="dash-section-label">Follow-up</div>
     <nav class="dash-nav">
-        <a href="manage_orders.php"><span><i class="dash-icon">!</i>Follow-Up Requests</span><span class="count"><?php echo count($followups); ?></span></a>
+        <a class="<?php echo $activeNav=='followups'?'active':''; ?> veyra-glow-link" href="manage_orders.php?view=followups"><span><i class="dash-icon">!</i>Follow-Up Requests</span><span class="count"><?php echo count($followups); ?></span></a>
         <a href="profile.php"><span><i class="dash-icon">⚙</i>Profile & Security</span></a>
         <a href="employee_dashboard.php?logout=1"><span><i class="dash-icon">↪</i>Sign Out</span></a>
     </nav>
@@ -280,7 +285,7 @@ if ($note_result) {
                 <td><span class="badge badge-veyra-secondary"><?php echo htmlspecialchars($o['order_status']); ?></span></td>
                 <td><?php echo htmlspecialchars($o['delivery_status'] ?: 'Pending Dispatch'); ?></td>
                 <td><?php echo ((int)$o['employee_id'] === $employee_id) ? '<span class="text-success">Assigned to me</span>' : (($o['employee_id']) ? 'Another employee' : 'Unassigned'); ?></td>
-                <td class="d-flex flex-wrap gap-1">
+                <td><div class="action-stack">
                     <?php if (!$o['employee_id'] || (int)$o['employee_id'] === $employee_id): ?>
                         <?php if (!$o['employee_id']): ?><form method="POST">
             <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars(csrf_token()); ?>">
@@ -298,6 +303,7 @@ if ($note_result) {
             <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars(csrf_token()); ?>">
 <input type="hidden" name="action" value="deliver"><input type="hidden" name="order_id" value="<?php echo $o['id']; ?>"><button class="btn btn-sm btn-outline-success">Delivered</button></form><?php endif; ?>
                     <?php endif; ?>
+                    </div>
                 </td>
             </tr>
         <?php endforeach; endif; ?></tbody></table></div>

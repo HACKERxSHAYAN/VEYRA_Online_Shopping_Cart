@@ -17,12 +17,14 @@ if ($conn) {
 <!doctype html>
 <html lang="en">
 <head>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>VEYRA Online Shopping Cart — Luxury Commerce Store</title>
     <meta name="description" content="VEYRA Online Shopping Cart — a premium shopping experience with curated products, structured order tracking, secure checkout and service-focused support.">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="assets/css/finishing-touches.css">
 </head>
 <body>
 
@@ -59,6 +61,12 @@ if ($conn) {
             </div>
         </div>
     </nav>
+
+    <div id="veyra-marquee-home" class="veyra-marquee" aria-label="VEYRA service highlights">
+        <div class="veyra-marquee-track">
+            <span>✦ Guest browsing is welcome</span><span>✦ Secure checkout flow</span><span>✦ Clear order tracking</span><span>✦ Return & replacement support</span><span>✦ Guest browsing is welcome</span><span>✦ Secure checkout flow</span><span>✦ Clear order tracking</span><span>✦ Return & replacement support</span>
+        </div>
+    </div>
 
     <!-- 2. Hero -->
     <header class="section-padding text-center mt-5" style="background:radial-gradient(circle at 50% 20%,#3a1023 0%,#1b0a14 42%,#0d0a10 100%);padding-top:125px;padding-bottom:105px;">
@@ -142,7 +150,7 @@ if ($conn) {
                         <div class="col-sm-6 col-lg-4">
                             <div class="card h-100 overflow-hidden">
                                 <div class="card-img-container">
-                                    <?php if ($item['image'] != ""): ?><img src="<?php echo htmlspecialchars($item['image']); ?>" alt="<?php echo htmlspecialchars($item['product_name']); ?>"><?php else: ?><div class="d-flex align-items-center justify-content-center h-100"><span class="display-4" style="color:var(--gold2)">✦</span></div><?php endif; ?>
+                                    <?php if ($item['image'] != ""): ?><img src="<?php echo htmlspecialchars($item['image']); ?>" alt="<?php echo htmlspecialchars($item['product_name']); ?>" loading="lazy"><?php else: ?><div class="d-flex align-items-center justify-content-center h-100"><span class="display-4" style="color:var(--gold2)">✦</span></div><?php endif; ?>
                                 </div>
                                 <div class="card-body d-flex flex-column">
                                     <h5 class="card-title"><?php echo htmlspecialchars($item['product_name']); ?></h5>

@@ -424,6 +424,23 @@ INSERT IGNORE INTO `categories` (`category_name`) VALUES
 ('Technology');
 
 -- --------------------------------------------------------
+-- VEYRA return/replacement lifecycle history
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `return_status_history` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `return_id` int(11) NOT NULL,
+  `old_status` varchar(50) DEFAULT NULL,
+  `new_status` varchar(50) NOT NULL,
+  `actor_type` varchar(20) NOT NULL,
+  `actor_id` int(11) DEFAULT NULL,
+  `note` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_return_history_return` (`return_id`),
+  KEY `idx_return_history_created` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
 -- VEYRA operational enhancements: persistent wishlist, history,
 -- notifications and follow-up workflow.
 -- --------------------------------------------------------
@@ -516,6 +533,7 @@ ALTER TABLE `wishlist` ADD CONSTRAINT `fk_wishlist_user` FOREIGN KEY (`user_id`)
 ALTER TABLE `wishlist_items` ADD CONSTRAINT `fk_wishlist_items_wishlist` FOREIGN KEY (`wishlist_id`) REFERENCES `wishlist` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE `wishlist_items` ADD CONSTRAINT `fk_wishlist_items_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE `order_status_history` ADD CONSTRAINT `fk_status_history_order` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `return_status_history` ADD CONSTRAINT `fk_return_status_history_return` FOREIGN KEY (`return_id`) REFERENCES `returns` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 -- notifications.user_id is intentionally polymorphic because it can identify a customer/admin/employee.
 ALTER TABLE `follow_up_requests` ADD CONSTRAINT `fk_followup_order` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 ALTER TABLE `follow_up_requests` ADD CONSTRAINT `fk_followup_customer` FOREIGN KEY (`customer_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;

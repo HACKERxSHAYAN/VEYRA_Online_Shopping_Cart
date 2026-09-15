@@ -92,7 +92,7 @@ if ($prod_result) {
 
 // Fetch categories for form dropdown
 $categories = array();
-$cat_query = "SELECT id, category_name FROM categories ORDER BY category_name ASC";
+$cat_query = "SELECT id, category_name FROM categories ORDER BY CASE WHEN category_name='Technology' THEN 0 ELSE 1 END, category_name ASC";
 $cat_result = mysqli_query($conn, $cat_query);
 
 if ($cat_result) {
@@ -104,12 +104,14 @@ if ($cat_result) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VEYRA - Manage Products</title>
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="../assets/css/finishing-touches.css">
 </head>
 <body>
 

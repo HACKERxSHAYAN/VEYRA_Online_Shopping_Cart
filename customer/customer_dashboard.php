@@ -128,7 +128,7 @@ require_once __DIR__ . '/../config/db_connect.php';
 
     // 11. Fetch categories
     $categories = array();
-    $cat_query = "SELECT id, category_name FROM categories ORDER BY category_name ASC LIMIT 9";
+    $cat_query = "SELECT id, category_name FROM categories ORDER BY CASE WHEN category_name='Technology' THEN 0 ELSE 1 END, category_name ASC LIMIT 9";
     $cat_result = mysqli_query($conn, $cat_query);
     if ($cat_result) {
         while ($row = mysqli_fetch_assoc($cat_result)) {
@@ -142,12 +142,14 @@ $display_name = $user_name;
 <!doctype html>
 <html lang="en">
 <head>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>VEYRA — Customer Lounge</title>
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="../assets/css/finishing-touches.css">
 </head>
 <body class="dashboard-body">
 
@@ -411,7 +413,7 @@ $display_name = $user_name;
                                 <div class="col-6 col-lg-3">
                                     <div class="card h-100" style="background:rgba(255,255,255,.035)!important">
                                         <div style="height:125px;background:linear-gradient(135deg,#1b0b14,#14131a);display:grid;place-items:center;overflow:hidden">
-                                            <img src="<?php echo htmlspecialchars($p['image']); ?>" alt="<?php echo htmlspecialchars($p['product_name']); ?>" loading="lazy" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'" onerror="this.style.display='none'">
+                                            <img src="<?php echo htmlspecialchars($p['image']); ?>" alt="<?php echo htmlspecialchars($p['product_name']); ?>" loading="lazy" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">
                                             <span style="font-size:2rem;color:var(--gold2)">✦</span>
                                         </div>
                                         <div class="card-body p-3">

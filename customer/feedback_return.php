@@ -69,9 +69,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         // Insert return request
                         $safe_type=mysqli_real_escape_string($conn,$requestType);
                         $safe_reason=mysqli_real_escape_string($conn,$reason);
-                        $insert_return = "INSERT INTO returns (order_id, user_id, request_type, reason, status, request_date) VALUES ($orderId,$user_id,'$safe_type','$safe_reason','Pending',CURDATE())";
+                        $insert_return = "INSERT INTO returns (order_id, user_id, request_type, reason, status, request_date) VALUES ($orderId,$user_id,'$safe_type','$safe_reason','Requested',CURDATE())";
                         if (mysqli_query($conn, $insert_return)) {
                             $return_id=mysqli_insert_id($conn);
+                            add_return_status_history($conn, $return_id, '', 'Requested', 'Customer submitted a return/replacement request.');
                             $follow=mysqli_prepare($conn, "INSERT INTO follow_up_requests (order_id, customer_id, request_type, priority, title, details, status) VALUES (?, ?, 'RETURN', 'High', 'Customer return/replacement request', ?, 'Open')");
                             if($follow){$follow_details='Return request #'.$return_id.' needs review for order #'.$orderId.'.';mysqli_stmt_bind_param($follow,'iis',$orderId,$user_id,$follow_details);mysqli_stmt_execute($follow);mysqli_stmt_close($follow);}
                             $admin_result=mysqli_query($conn, "SELECT id FROM users WHERE role='admin'");
@@ -111,16 +112,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+$returnRequests=array();
+$return_result=mysqli_query($conn, "SELECT r.id, r.order_id, r.request_type, r.reason, r.status, r.request_date, o.order_number FROM returns r JOIN orders o ON o.id=r.order_id WHERE r.user_id=$user_id ORDER BY id DESC LIMIT 10");
+if($return_result){while($rr=mysqli_fetch_assoc($return_result)){$returnRequests[]=$rr;}}
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VEYRA - Return / Feedback</title>
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="../assets/css/finishing-touches.css">
 </head>
 <body>
 
@@ -239,11 +245,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
             </div>
         </div>
+    <?php if(count($returnRequests)>0): ?>
+        <div class="card mt-4 p-3" data-live-return="1">
+            <div class="mb-3"><span class="badge badge-veyra-secondary">AFTER-SALES TRACKING</span><h4 class="mt-2 mb-1" style="font-family:'Playfair Display',Georgia,serif;color:#800020;">Return & replacement progress</h4><p class="text-muted mb-0 small">Your request stays visible while staff review and complete it. <span class="text-muted">Live refresh every 30 seconds.</span></p></div>
+            <?php foreach($returnRequests as $rr): ?>
+                <?php $steps=array('Requested','Under Inspection','Refund/Replacement Approved','Completed'); $alias=$rr['status']; if($alias=='Pending'){$alias='Requested';} else if($alias=='Approved'){$alias='Refund/Replacement Approved';} $currentIndex=0; foreach($steps as $si=>$sv){if($sv==$alias){$currentIndex=$si;}} ?>
+                <div class="veyra-tracking-card mb-3">
+                    <div class="d-flex justify-content-between flex-wrap gap-2 mb-3"><div><strong>Order #<?php echo htmlspecialchars($rr['order_number']); ?></strong><div class="small text-muted"><?php echo htmlspecialchars($rr['request_type']); ?> · <?php echo htmlspecialchars($rr['reason']); ?></div></div><span class="badge badge-veyra-primary"><?php echo htmlspecialchars($alias); ?></span></div>
+                    <div class="veyra-return-timeline">
+                        <?php foreach($steps as $si=>$sv): ?><div class="veyra-return-step <?php echo $si<=$currentIndex?'done':''; ?> <?php echo $si==$currentIndex?'current':''; ?>"><div class="step-dot"><?php echo $si<=$currentIndex?'✓':($si+1); ?></div><strong class="d-block small"><?php echo htmlspecialchars($sv); ?></strong><span class="small text-muted"><?php echo $si<$currentIndex?'Completed':($si==$currentIndex?'Current stage':'Next stage'); ?></span></div><?php endforeach; ?>
+                    </div>
+                    <?php $rh=mysqli_query($conn,"SELECT old_status,new_status,created_at FROM return_status_history WHERE return_id=".(int)$rr['id']." ORDER BY created_at DESC LIMIT 6"); if($rh && mysqli_num_rows($rh)>0): ?>
+                        <div class="mt-3 pt-3 border-top border-secondary border-opacity-25"><div class="small text-muted mb-2">Recent status activity</div><?php while($rh_row=mysqli_fetch_assoc($rh)): ?><div class="d-flex justify-content-between gap-3 small py-1"><span><?php echo htmlspecialchars($rh_row['new_status']); ?></span><span class="text-muted"><?php echo htmlspecialchars($rh_row['created_at']); ?></span></div><?php endwhile; ?></div>
+                    <?php endif; ?>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
     </div>
 
     <!-- Scripts -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script id="live-return-refresh">setTimeout(function(){if(document.querySelector('[data-live-return="1"]')){window.location.reload();}},30000);</script>
     <script src="../assets/js/app.js"></script>
 </body>
 </html>

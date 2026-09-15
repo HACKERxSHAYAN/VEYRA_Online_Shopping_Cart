@@ -144,7 +144,7 @@ if ($sort == "price_low") {
 
 // Fetch categories for dropdown
 $categories = array();
-$cat_query = "SELECT id, category_name FROM categories ORDER BY category_name ASC";
+$cat_query = "SELECT id, category_name FROM categories ORDER BY CASE WHEN category_name='Technology' THEN 0 ELSE 1 END, category_name ASC";
 $cat_result = mysqli_query($conn, $cat_query);
 if ($cat_result) {
     while ($cat_row = mysqli_fetch_assoc($cat_result)) {
@@ -180,34 +180,14 @@ if ($prod_result) {
 <!doctype html>
 <html lang="en">
 <head>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>VEYRA — Curated Shop Catalogue</title>
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="../assets/css/styles.css">
-    <style>
-        /* Smooth Ticker / Moving Line Animation */
-        .marquee-wrapper {
-            background: #800020;
-            color: #ffffff;
-            overflow: hidden;
-            white-space: nowrap;
-            padding: 8px 0;
-            font-size: 0.85rem;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            font-weight: 600;
-        }
-        .marquee-content {
-            display: inline-block;
-            animation: marquee 22s linear infinite;
-        }
-        @keyframes marquee {
-            0% { transform: translateX(100%); }
-            100% { transform: translateX(-100%); }
-        }
-    </style>
+    <link rel="stylesheet" href="../assets/css/finishing-touches.css">
 </head>
 <body>
 
@@ -232,9 +212,9 @@ if ($prod_result) {
     </nav>
 
     <!-- Automatic Left-to-Right Animated Announcement Banner -->
-    <div class="marquee-wrapper">
-        <div class="marquee-content">
-            ✦ FREE NATIONWIDE EXPRESS SHIPPING ON ALL ORDERS ✦ 100% CERTIFIED LUXURY PRODUCTS ✦ EXCLUSIVE DISCOUNTS ON NEW ARRIVALS ✦ SECURE ENCRYPTED CHECKOUT ✦
+    <div class="veyra-marquee">
+        <div class="veyra-marquee-track">
+            ✦ FREE NATIONWIDE EXPRESS SHIPPING ON ALL ORDERS ✦ 100% CERTIFIED LUXURY PRODUCTS ✦ EXCLUSIVE DISCOUNTS ON NEW ARRIVALS ✦ SECURE ENCRYPTED CHECKOUT ✦ ✦ FREE NATIONWIDE EXPRESS SHIPPING ON ALL ORDERS ✦ 100% CERTIFIED LUXURY PRODUCTS ✦ EXCLUSIVE DISCOUNTS ON NEW ARRIVALS ✦ SECURE ENCRYPTED CHECKOUT ✦
         </div>
     </div>
 
@@ -244,7 +224,7 @@ if ($prod_result) {
             <div>
                 <span class="badge badge-veyra-secondary">CURATED CATALOGUE</span>
                 <h1 class="mt-2" style="font-family:'Playfair Display',Georgia,serif;color:#800020">Explore Products</h1>
-                <p class="text-muted mb-0">Browse the live VEYRA catalogue. Search by category, availability, or product title.</p>
+                <p class="text-muted mb-0">Browse the live VEYRA catalogue. Search by category, availability, or product title. <strong>Guest browsing is open — sign in when you are ready to purchase or save items.</strong></p>
             </div>
         </div>
 
@@ -305,7 +285,7 @@ if ($prod_result) {
                         <div class="card h-100 overflow-hidden">
                             <div class="card-img-container">
                                 <?php if ($product['image'] != ""): ?>
-                                    <img src="<?php echo htmlspecialchars($product['image']); ?>" alt="<?php echo htmlspecialchars($product['product_name']); ?>">
+                                    <img src="<?php echo htmlspecialchars($product['image']); ?>" alt="<?php echo htmlspecialchars($product['product_name']); ?>" loading="lazy" onerror="this.style.display='none'">
                                 <?php else: ?>
                                     <div class="d-flex align-items-center justify-content-center h-100" style="color:var(--gold2)">
                                         <span class="display-6">✦</span>

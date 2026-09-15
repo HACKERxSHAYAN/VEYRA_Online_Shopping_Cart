@@ -23,23 +23,31 @@ $error = "";
 
 // Handle return status update
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['return_id']) && isset($_POST['return_status'])) {
-    $returnId = (int)$_POST['return_id'];
-    $status = $_POST['return_status'];
-
-    if ($status == 'Approved' || $status == 'Rejected' || $status == 'Completed') {
-        $safe_status=mysqli_real_escape_string($conn,$status);
-        $update_return = "UPDATE returns SET status='$safe_status' WHERE id=$returnId";
-        if (mysqli_query($conn, $update_return)) {
-            $info=mysqli_query($conn, "SELECT r.order_id,r.user_id,o.order_number FROM returns r JOIN orders o ON o.id=r.order_id WHERE r.id=$returnId LIMIT 1");
-            if($info && mysqli_num_rows($info)>0){$ri=mysqli_fetch_assoc($info);add_notification($conn,'customer',(int)$ri['user_id'],'Return update','Your return/replacement request for order #'.$ri['order_number'].' is now '.$status.'.','feedback_return.php?order='.(int)$ri['order_id']);}
-            audit_log($conn,'return_status_updated','return',$returnId,'Return status changed to '.$status.'.');
-            $message = "Return request updated successfully.";
-        } else {
-            $error = "Unable to update the return request.";
-        }
-    } else {
-        $error = "Invalid return status.";
-    }
+    verify_csrf();
+    $returnId=(int)$_POST['return_id'];
+    $status=trim($_POST['return_status']);
+    $allowed=array('Requested','Under Inspection','Refund/Replacement Approved','Completed','Rejected','Pending','Approved');
+    if($returnId>0 && in_array($status,$allowed,true)){
+        $info=mysqli_query($conn,"SELECT r.order_id,r.user_id,r.status AS old_status,o.order_number FROM returns r JOIN orders o ON o.id=r.order_id WHERE r.id=$returnId LIMIT 1");
+        if($info && mysqli_num_rows($info)>0){
+            $ri=mysqli_fetch_assoc($info); $old_status=$ri['old_status'];
+            $normalized_old=$old_status; if($normalized_old=='Pending'){$normalized_old='Requested';} else if($normalized_old=='Approved'){$normalized_old='Refund/Replacement Approved';}
+            $normalized_new=$status; if($normalized_new=='Pending'){$normalized_new='Requested';} else if($normalized_new=='Approved'){$normalized_new='Refund/Replacement Approved';}
+            $valid_transition=false;
+            if($normalized_old=='Requested' && ($normalized_new=='Under Inspection' || $normalized_new=='Rejected')){$valid_transition=true;}
+            else if($normalized_old=='Under Inspection' && ($normalized_new=='Refund/Replacement Approved' || $normalized_new=='Rejected')){$valid_transition=true;}
+            else if($normalized_old=='Refund/Replacement Approved' && $normalized_new=='Completed'){$valid_transition=true;}
+            if(!$valid_transition){$error='That return lifecycle transition is not available from the current stage.';}
+            $safe_status=mysqli_real_escape_string($conn,$normalized_new);
+            if($error=='' && mysqli_query($conn,"UPDATE returns SET status='$safe_status' WHERE id=$returnId")){
+                $display_status=$status; if($status=='Approved'){$display_status='Refund/Replacement Approved';}
+                add_return_status_history($conn,$returnId,$old_status,$display_status,'Admin updated the return request.');
+                add_notification($conn,'customer',(int)$ri['user_id'],'Return update','Your return/replacement request for order #'.$ri['order_number'].' is now '.$display_status.'.','feedback_return.php?order='.(int)$ri['order_id']);
+                audit_log($conn,'return_status_updated','return',$returnId,'Return status changed from '.$old_status.' to '.$display_status.'.');
+                $message='Return request updated successfully.';
+            }else{$error='Unable to update the return request.';}
+        }else{$error='Return request not found.';}
+    }else{$error='Invalid return status.';}
 }
 
 // 1. Fetch payments
@@ -88,12 +96,14 @@ if ($fb_res) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VEYRA - Records Overview</title>
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="../assets/css/finishing-touches.css">
 </head>
 <body>
 
@@ -195,16 +205,15 @@ if ($fb_res) {
                                     <td><span class="badge badge-veyra-secondary"><?php echo htmlspecialchars($r['status']); ?></span></td>
                                     <td><?php echo htmlspecialchars($r['request_date']); ?></td>
                                     <td>
-                                        <?php if ($r['status'] == 'Pending' || $r['status'] == 'Approved'): ?>
+                                        <?php if ($r['status'] != 'Completed' && $r['status'] != 'Rejected'): ?>
                                             <form method="POST" action="view_records.php" class="d-flex gap-2">
             <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars(csrf_token()); ?>">
                                                 <input type="hidden" name="return_id" value="<?php echo $r['id']; ?>">
                                                 <select name="return_status" class="form-select form-select-sm">
-                                                    <option value="Approved">Approve</option>
+                                                    <option value="Under Inspection">Under Inspection</option>
+                                                    <option value="Refund/Replacement Approved">Approve</option>
                                                     <option value="Rejected">Reject</option>
-                                                    <?php if ($r['status'] == 'Approved'): ?>
-                                                        <option value="Completed">Complete</option>
-                                                    <?php endif; ?>
+                                                    <option value="Completed">Complete</option>
                                                 </select>
                                                 <button type="submit" class="btn btn-sm btn-primary">Update</button>
                                             </form>

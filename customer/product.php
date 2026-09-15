@@ -111,12 +111,14 @@ if ($id > 0) {
 <!doctype html>
 <html lang="en">
 <head>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title><?php echo htmlspecialchars($p != null ? $p['product_name'] : 'Product'); ?> — VEYRA</title>
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="../assets/css/finishing-touches.css">
     <style>
         .product-gallery-box {
             height: min(60vh, 520px);
@@ -276,7 +278,7 @@ if ($id > 0) {
                                 <div class="card h-100">
                                     <div style="height:160px;background:linear-gradient(135deg,#210815,#17131c);display:grid;place-items:center;overflow:hidden">
                                         <?php if ($r['image'] != ""): ?>
-                                            <img src="<?php echo htmlspecialchars($r['image']); ?>" alt="<?php echo htmlspecialchars($p['product_name']); ?>" loading="lazy" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">
+                                            <img src="<?php echo htmlspecialchars($r['image']); ?>" alt="<?php echo htmlspecialchars($r['product_name']); ?>" loading="lazy" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">
                                         <?php else: ?>
                                             <span style="font-size:2.5rem;color:var(--gold2)">✦</span>
                                         <?php endif; ?>

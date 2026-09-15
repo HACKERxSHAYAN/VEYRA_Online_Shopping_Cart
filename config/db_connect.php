@@ -34,6 +34,16 @@ mysqli_set_charset($conn, 'utf8mb4');
 
 /* Create small enhancement tables when an older VEYRA database is already installed. */
 $upgrade_queries = array(
+    "INSERT INTO categories (category_name) SELECT 'Arts & Crafts' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE category_name='Arts & Crafts')",
+    "INSERT INTO categories (category_name) SELECT 'Greeting Cards' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE category_name='Greeting Cards')",
+    "INSERT INTO categories (category_name) SELECT 'Gift Articles' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE category_name='Gift Articles')",
+    "INSERT INTO categories (category_name) SELECT 'Stationery' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE category_name='Stationery')",
+    "INSERT INTO categories (category_name) SELECT 'Hand Bags' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE category_name='Hand Bags')",
+    "INSERT INTO categories (category_name) SELECT 'Wallets' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE category_name='Wallets')",
+    "INSERT INTO categories (category_name) SELECT 'Beauty Products' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE category_name='Beauty Products')",
+    "INSERT INTO categories (category_name) SELECT 'Dolls & Toys' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE category_name='Dolls & Toys')",
+    "INSERT INTO categories (category_name) SELECT 'Technology' WHERE NOT EXISTS (SELECT 1 FROM categories WHERE category_name='Technology')",
+    "CREATE TABLE IF NOT EXISTS return_status_history (id INT AUTO_INCREMENT PRIMARY KEY, return_id INT NOT NULL, old_status VARCHAR(50) DEFAULT NULL, new_status VARCHAR(50) NOT NULL, actor_type VARCHAR(20) NOT NULL, actor_id INT DEFAULT NULL, note VARCHAR(255) DEFAULT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, KEY idx_return_history_return (return_id), KEY idx_return_history_created (created_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
     "CREATE TABLE IF NOT EXISTS wishlist (id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, UNIQUE KEY uq_wishlist_user (user_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
     "CREATE TABLE IF NOT EXISTS wishlist_items (id INT AUTO_INCREMENT PRIMARY KEY, wishlist_id INT NOT NULL, product_id INT NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, UNIQUE KEY uq_wishlist_product (wishlist_id, product_id), KEY idx_wishlist_product (product_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
     "CREATE TABLE IF NOT EXISTS order_status_history (id INT AUTO_INCREMENT PRIMARY KEY, order_id INT NOT NULL, old_status VARCHAR(50) DEFAULT NULL, new_status VARCHAR(50) NOT NULL, actor_type VARCHAR(20) NOT NULL, actor_id INT DEFAULT NULL, note VARCHAR(255) DEFAULT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, KEY idx_history_order (order_id), KEY idx_history_created (created_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
@@ -60,7 +70,9 @@ function verify_csrf()
 
     if ($token == '' || $session_token == '' || !hash_equals($session_token, $token)) {
         http_response_code(419);
-        echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VEYRA — Security Check</title><link rel="stylesheet" href="assets/css/styles.css"></head><body class="login-page"><main class="login-shell"><div class="login-card"><div class="card-body text-center"><h1>Security Check</h1><p class="text-muted">This form has expired or was opened in another session. Please return and try again.</p><a class="btn btn-primary" href="login.php">Return to Login</a></div></div></main></body></html>';
+        echo '<!doctype html><html lang="en"><head>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VEYRA — Security Check</title><link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="../assets/css/finishing-touches.css"></head><body class="login-page"><main class="login-shell"><div class="login-card"><div class="card-body text-center"><h1>Security Check</h1><p class="text-muted">This form has expired or was opened in another session. Please return and try again.</p><a class="btn btn-primary" href="login.php">Return to Login</a></div></div></main></body></html>';
         exit();
     }
 }
@@ -133,5 +145,16 @@ function generate_order_number($conn, $delivery_type, $product_id_7)
         }
     }
     return '';
+}
+function add_return_status_history($conn, $return_id, $old_status, $new_status, $note = '')
+{
+    $actor_type = isset($_SESSION['role']) ? $_SESSION['role'] : 'system';
+    $actor_id = isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null;
+    $stmt = mysqli_prepare($conn, 'INSERT INTO return_status_history (return_id, old_status, new_status, actor_type, actor_id, note) VALUES (?, ?, ?, ?, ?, ?)');
+    if ($stmt) {
+        mysqli_stmt_bind_param($stmt, 'isssis', $return_id, $old_status, $new_status, $actor_type, $actor_id, $note);
+        mysqli_stmt_execute($stmt);
+        mysqli_stmt_close($stmt);
+    }
 }
 ?>

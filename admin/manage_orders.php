@@ -14,6 +14,46 @@ if($_SERVER['REQUEST_METHOD']=='POST'){
     $action=isset($_POST['action'])?$_POST['action']:'';
     $order_id=isset($_POST['order_id'])?(int)$_POST['order_id']:0;
 
+    if($action=='override_status' && $order_id>0){
+        $new_status=isset($_POST['new_status'])?trim($_POST['new_status']):'';
+        $allowed_statuses=array('Pending','Confirmed','Processing','Dispatched','Out for Delivery','Delivered','Cancelled');
+        if(in_array($new_status,$allowed_statuses,true)){
+            $check=mysqli_query($conn,"SELECT id,order_number,user_id,order_status FROM orders WHERE id=$order_id LIMIT 1");
+            if($check && mysqli_num_rows($check)>0){
+                $order_info=mysqli_fetch_assoc($check); $old=$order_info['order_status'];
+                if($old!=$new_status){
+                    mysqli_begin_transaction($conn); $ok=true;
+                    if($new_status=='Cancelled' && $old!='Cancelled' && $old!='Delivered'){
+                        $items=mysqli_query($conn,"SELECT product_id,quantity FROM order_items WHERE order_id=$order_id FOR UPDATE");
+                        if(!$items){$ok=false;} else {while($it=mysqli_fetch_assoc($items)){ $stmt=mysqli_prepare($conn,'UPDATE products SET stock=stock+? WHERE id=?'); if(!$stmt){$ok=false;break;} mysqli_stmt_bind_param($stmt,'ii',$it['quantity'],$it['product_id']); if(!mysqli_stmt_execute($stmt)){$ok=false;} mysqli_stmt_close($stmt); if(!$ok)break;}}
+                    }
+                    $stmt=mysqli_prepare($conn,'UPDATE orders SET order_status=? WHERE id=?');
+                    if($ok && $stmt){mysqli_stmt_bind_param($stmt,'si',$new_status,$order_id);if(!mysqli_stmt_execute($stmt)){$ok=false;}mysqli_stmt_close($stmt);}elseif($ok){$ok=false;}
+                    if($ok){
+                        if($new_status=='Cancelled'){mysqli_query($conn,"UPDATE deliveries SET delivery_status='Cancelled' WHERE order_id=$order_id");mysqli_query($conn,"UPDATE payments SET payment_status='Cancelled' WHERE order_id=$order_id AND payment_status NOT IN ('Completed','Cleared','Pay on Delivery')");}
+                        else if(in_array($new_status,array('Dispatched','Out for Delivery','Delivered'),true)){mysqli_query($conn,"UPDATE deliveries SET delivery_status='".mysqli_real_escape_string($conn,$new_status)."', dispatch_date=IF('".$new_status."'='Dispatched' AND dispatch_date IS NULL,CURDATE(),dispatch_date), delivery_date=IF('".$new_status."'='Delivered',CURDATE(),delivery_date) WHERE order_id=$order_id");}
+                        add_status_history($conn,$order_id,$old,$new_status,'Admin override applied.');
+                        add_notification_for_customer($conn,$order_id,'Order status updated','An administrator changed order #'.$order_info['order_number'].' to '.$new_status.'.');
+                        audit_log($conn,'admin_order_override','order',$order_id,'Admin changed order #'.$order_info['order_number'].' from '.$old.' to '.$new_status.'.');
+                        mysqli_commit($conn); $message='Administrator override applied.';
+                    }else{mysqli_rollback($conn);$error='The status override could not be completed safely.';}
+                }else{$message='Order is already at that status.';}
+            }else{$error='Order not found.';}
+        }else{$error='Invalid order status.';}
+    }
+
+    if($action=='delete_order' && $order_id>0){
+        $check=mysqli_query($conn,"SELECT id,order_number,user_id,order_status FROM orders WHERE id=$order_id LIMIT 1");
+        if($check && mysqli_num_rows($check)>0){
+            $order_info=mysqli_fetch_assoc($check);
+            mysqli_begin_transaction($conn); $ok=true;
+            $items=mysqli_query($conn,"SELECT product_id,quantity FROM order_items WHERE order_id=$order_id FOR UPDATE");
+            if($items && $order_info['order_status']!='Delivered' && $order_info['order_status']!='Cancelled'){while($it=mysqli_fetch_assoc($items)){ $stmt=mysqli_prepare($conn,'UPDATE products SET stock=stock+? WHERE id=?'); if(!$stmt){$ok=false;break;} mysqli_stmt_bind_param($stmt,'ii',$it['quantity'],$it['product_id']); if(!mysqli_stmt_execute($stmt)){$ok=false;} mysqli_stmt_close($stmt); if(!$ok)break;}}
+            if($ok && !mysqli_query($conn,"DELETE FROM orders WHERE id=$order_id LIMIT 1")){$ok=false;}
+            if($ok){audit_log($conn,'admin_order_delete','order',$order_id,'Admin permanently removed order #'.$order_info['order_number'].' and related order records.'); add_notification($conn,'customer',(int)$order_info['user_id'],'Order removed','Order #'.$order_info['order_number'].' was permanently removed by an administrator.','my_orders.php'); mysqli_commit($conn); $message='Order and related records were permanently removed.';}else{mysqli_rollback($conn);$error='Unable to permanently remove the order safely.';}
+        }else{$error='Order not found.';}
+    }
+
     if($action=='assign' && $order_id>0){
         $employee_id=isset($_POST['employee_id'])?(int)$_POST['employee_id']:0;
         $order_check=mysqli_query($conn,'SELECT order_number, order_status FROM orders WHERE id='.$order_id.' LIMIT 1');
@@ -86,12 +126,14 @@ function add_notification_for_customer($conn,$order_id,$title,$message){
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VEYRA - Manage Orders</title>
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="../assets/css/finishing-touches.css">
 </head>
 <body>
 
@@ -110,6 +152,7 @@ function add_notification_for_customer($conn,$order_id,$title,$message){
         <a href="admin_dashboard.php" class="btn btn-secondary">Back to Dashboard</a>
     </div>
 
+    <?php if ($message != ""): ?><div class="alert alert-success alert-dismissible fade show" role="alert"><?php echo htmlspecialchars($message); ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div><?php endif; ?>
     <?php if ($error != ""): ?>
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
             <?php echo htmlspecialchars($error); ?>
@@ -150,6 +193,19 @@ function add_notification_for_customer($conn,$order_id,$title,$message){
                                 <?php if($order['payment_method']!='VPP / Cash on Delivery'): ?>
                                 <form method="POST" class="mt-1 d-flex gap-1"><input type="hidden" name="_csrf" value="<?php echo htmlspecialchars(csrf_token()); ?>"><input type="hidden" name="action" value="payment"><input type="hidden" name="order_id" value="<?php echo $order['id']; ?>"><select class="form-select form-select-sm" name="payment_status"><option value="Pending Clearance" <?php echo $order['payment_status']=='Pending Clearance'?'selected':''; ?>>Pending</option><option value="Cleared" <?php echo $order['payment_status']=='Cleared'?'selected':''; ?>>Cleared</option><option value="Rejected" <?php echo $order['payment_status']=='Rejected'?'selected':''; ?>>Rejected</option></select><button class="btn btn-sm btn-outline-secondary">Payment</button></form>
                                 <?php endif; ?>
+                                <form method="POST" class="mt-2 d-flex flex-column gap-1">
+                                    <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars(csrf_token()); ?>">
+                                    <input type="hidden" name="action" value="override_status"><input type="hidden" name="order_id" value="<?php echo $order['id']; ?>">
+                                    <select class="form-select form-select-sm" name="new_status" aria-label="Admin order status override">
+                                        <?php foreach(array('Pending','Confirmed','Processing','Dispatched','Out for Delivery','Delivered','Cancelled') as $ov): ?><option value="<?php echo $ov; ?>" <?php echo $order['order_status']==$ov?'selected':''; ?>><?php echo $ov; ?></option><?php endforeach; ?>
+                                    </select>
+                                    <button class="btn btn-sm btn-primary">Admin Override</button>
+                                </form>
+                                <form method="POST" class="mt-1" onsubmit="return confirm('Permanently remove this order and its related records? This cannot be undone.');">
+                                    <input type="hidden" name="_csrf" value="<?php echo htmlspecialchars(csrf_token()); ?>">
+                                    <input type="hidden" name="action" value="delete_order"><input type="hidden" name="order_id" value="<?php echo $order['id']; ?>">
+                                    <button class="btn btn-sm btn-outline-danger w-100">Delete Order</button>
+                                </form>
                             </td>
                         </tr>
                     <?php endforeach; endif; ?>

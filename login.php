@@ -9,6 +9,7 @@ $isRegistered = isset($_GET['registered']);
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VEYRA - Login</title>
@@ -16,6 +17,7 @@ $isRegistered = isset($_GET['registered']);
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
     <!-- Custom Stylesheet -->
     <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="assets/css/finishing-touches.css">
 </head>
 <body class="login-page">
 
@@ -69,7 +71,13 @@ $isRegistered = isset($_GET['registered']);
                     <!-- Password Field -->
                     <div class="mb-4">
                         <label for="password" class="form-label">Password</label>
-                        <input type="password" class="form-control" id="password" name="password" required>
+                        <div class="password-wrap">
+                            <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required>
+                            <button type="button" class="password-toggle" id="passwordToggle" data-password-toggle="password" aria-label="Show password" aria-pressed="false" title="Show password">
+                                <svg class="password-eye password-eye-show" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12s3.4-5.5 9.5-5.5 9.5 5.5 9.5 5.5-3.4 5.5-9.5 5.5S2.5 12 2.5 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                                <svg class="password-eye password-eye-hide" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3l18 18M10.6 6.7A10.9 10.9 0 0 1 12 6.5c6.1 0 9.5 5.5 9.5 5.5a17 17 0 0 1-3.6 3.9M6.2 6.2C3.9 7.7 2.5 12 2.5 12s3.4 5.5 9.5 5.5c1.2 0 2.3-.2 3.3-.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </button>
+                        </div>
                     </div>
 
                     <!-- Submit Button -->
@@ -147,6 +155,21 @@ $isRegistered = isset($_GET['registered']);
             // Set default initial state to customer portal
             applyPortal($('#login_type').val() || 'customer');
         });
+    </script>
+    <script>
+        (function () {
+            var btn = document.getElementById('passwordToggle');
+            var input = document.getElementById('password');
+            if (!btn || !input) return;
+            btn.addEventListener('click', function () {
+                var show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                btn.classList.toggle('is-visible', show);
+                btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+                btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+                btn.setAttribute('title', show ? 'Hide password' : 'Show password');
+            });
+        }());
     </script>
     <script src="assets/js/app.js"></script>
 </body>

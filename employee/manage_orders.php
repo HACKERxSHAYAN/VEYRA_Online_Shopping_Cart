@@ -1,12 +1,12 @@
 <?php
 require_once __DIR__ . '/../config/db_connect.php';
 
-if (!isset($_SESSION['user_id']) || $_SESSION['user_id'] == '' || !isset($_SESSION['role']) || $_SESSION['role'] != 'employee') {
+if (!isset($_SESSION['employee_id']) && (!isset($_SESSION['role']) || $_SESSION['role'] != 'employee')) {
     header('Location: ../login.php');
     exit();
 }
 
-$employee_id = (int)$_SESSION['user_id'];
+$employee_id = isset($_SESSION['employee_id']) ? (int)$_SESSION['employee_id'] : (int)$_SESSION['user_id'];
 $message = '';
 $error = '';
 

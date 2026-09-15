@@ -49,6 +49,7 @@ if ($login_type == 'employee') {
         if ($valid) {
             session_regenerate_id(true);
             $_SESSION['user_id'] = (int)$employee['id'];
+            $_SESSION['employee_id'] = (int)$employee['id']; // Multi-tab isolation fix
             $_SESSION['username'] = $employee['username'];
             $_SESSION['role'] = 'employee';
             $_SESSION['is_employee'] = true;
@@ -91,6 +92,14 @@ if ($login_type == 'employee') {
         if ($valid) {
             session_regenerate_id(true);
             $_SESSION['user_id'] = (int)$user['id'];
+            
+            // Multi-tab isolation fix
+            if ($user['role'] == 'admin') {
+                $_SESSION['admin_id'] = (int)$user['id'];
+            } else {
+                $_SESSION['customer_id'] = (int)$user['id'];
+            }
+            
             $_SESSION['username'] = $user['email'];
             $_SESSION['role'] = $user['role'];
             $_SESSION['is_employee'] = false;

@@ -8,3 +8,5 @@ DirectoryIndex index.php
 <FilesMatch "^(\.env|composer\.(json|lock)|online_shopping\.sql)$">
   Require all denied
 </FilesMatch>
+
+ErrorDocument 404 /VEYRA_Online_Shopping/404.php

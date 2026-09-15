@@ -6,6 +6,15 @@
 
 // FIX: Simple session start prevents cookie drops on localhost form submissions
 if (session_status() == PHP_SESSION_NONE) {
+    session_name('VEYRA_SESSION');
+    session_set_cookie_params(array(
+        'lifetime' => 0,
+        'path' => '/',
+        'domain' => '',
+        'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] != 'off'),
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ));
     session_start();
 }
 
@@ -51,7 +60,8 @@ function verify_csrf()
 
     if ($token == '' || $session_token == '' || !hash_equals($session_token, $token)) {
         http_response_code(419);
-        exit('Invalid or expired form security token. Please go back and try again.');
+        echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VEYRA — Security Check</title><link rel="stylesheet" href="assets/css/styles.css"></head><body class="login-page"><main class="login-shell"><div class="login-card"><div class="card-body text-center"><h1>Security Check</h1><p class="text-muted">This form has expired or was opened in another session. Please return and try again.</p><a class="btn btn-primary" href="login.php">Return to Login</a></div></div></main></body></html>';
+        exit();
     }
 }
 

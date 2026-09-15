@@ -194,7 +194,7 @@ if ($cart_id > 0) {
                                 <div class="row align-items-center g-3">
                                     <div class="col-3 col-md-2">
                                         <?php if ($it['image'] != ""): ?>
-                                            <img src="<?php echo htmlspecialchars($it['image']); ?>" alt="" class="rounded-4" style="width:100%;height:90px;object-fit:cover">
+                                            <img src="<?php echo htmlspecialchars($it['image']); ?>" alt="<?php echo htmlspecialchars($it['product_name']); ?>" loading="lazy" class="rounded-4" style="width:100%;height:90px;object-fit:cover" onerror="this.style.display='none'">
                                         <?php else: ?>
                                             <div class="rounded-4 d-grid place-items-center" style="height:90px;background:rgba(255,255,255,.05)">VEYRA</div>
                                         <?php endif; ?>
@@ -259,7 +259,11 @@ if ($cart_id > 0) {
                             <strong>Total</strong>
                             <strong class="product-price">PKR <?php echo number_format($total, 2); ?></strong>
                         </div>
-                        <a href="checkout.php" class="btn btn-primary w-100 <?php echo (count($items) == 0) ? 'disabled' : ''; ?>">Secure Checkout →</a>
+                        <?php if (count($items) > 0): ?>
+                            <a href="checkout.php" class="btn btn-primary w-100">Secure Checkout →</a>
+                        <?php else: ?>
+                            <button type="button" class="btn btn-secondary w-100" disabled>Secure Checkout →</button>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>

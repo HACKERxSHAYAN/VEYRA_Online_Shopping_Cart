@@ -165,6 +165,16 @@ if ($id > 0) {
 
     <!-- Main Section Container -->
     <main class="container section-padding">
+        <?php if ($p != null): ?>
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb small mb-0">
+                    <li class="breadcrumb-item"><a href="../index.php">Home</a></li>
+                    <li class="breadcrumb-item"><a href="shop.php">Shop</a></li>
+                    <?php if (!empty($p['category_name'])): ?><li class="breadcrumb-item"><a href="shop.php?category=<?php echo urlencode($p['category_id']); ?>"><?php echo htmlspecialchars($p['category_name']); ?></a></li><?php endif; ?>
+                    <li class="breadcrumb-item active" aria-current="page"><?php echo htmlspecialchars($p['product_name']); ?></li>
+                </ol>
+            </nav>
+        <?php endif; ?>
         <?php if ($error != ""): ?>
             <div class="alert alert-danger"><?php echo htmlspecialchars($error); ?></div>
         <?php endif; ?>
@@ -266,7 +276,7 @@ if ($id > 0) {
                                 <div class="card h-100">
                                     <div style="height:160px;background:linear-gradient(135deg,#210815,#17131c);display:grid;place-items:center;overflow:hidden">
                                         <?php if ($r['image'] != ""): ?>
-                                            <img src="<?php echo htmlspecialchars($r['image']); ?>" alt="" style="width:100%;height:100%;object-fit:cover">
+                                            <img src="<?php echo htmlspecialchars($r['image']); ?>" alt="<?php echo htmlspecialchars($p['product_name']); ?>" loading="lazy" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">
                                         <?php else: ?>
                                             <span style="font-size:2.5rem;color:var(--gold2)">✦</span>
                                         <?php endif; ?>

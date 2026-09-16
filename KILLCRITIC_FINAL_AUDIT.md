@@ -1,4 +1,4 @@
-# VEYRA E-Project — KILLCRITIC FINAL AUDIT
+# VEYRA E-Project — KILLCRITIC FINAL AUDITION
 
 ## Release target
 This package is the final evaluation-focused repair pass based on the latest supplied VEYRA codebase. Existing UI/theme assets were preserved; the code remains procedural PHP + MySQLi.

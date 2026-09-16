@@ -1,4 +1,4 @@
-# VEYRA — Implementation Pass
+# VEYRA — Implementation Procedure
 
 This pass extends the existing VEYRA project without changing the established visual theme or color system.
 

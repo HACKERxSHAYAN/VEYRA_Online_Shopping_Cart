@@ -1,6 +1,5 @@
 <div align="center">
 
-  <!-- VEYRA Banner -->
   <p align="center">
     <img src="assets/images/VEYRA-Banner.svg" alt="VEYRA Banner" width="100%"/>
   </p>
@@ -14,7 +13,6 @@
 
   <br>
 
-  <!-- Dynamic Status Badges -->
   <p align="center">
     <img src="https://img.shields.io/badge/PHP-8.x%20Procedural-8993BE?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8">
     <img src="https://img.shields.io/badge/MySQLi-Database-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQLi">

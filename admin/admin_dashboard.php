@@ -120,7 +120,7 @@ if ($res) {
 
 // 13. Pending Return Requests Count
 $returnOpen = 0;
-$res = mysqli_query($conn, "SELECT COUNT(*) AS total FROM returns WHERE status='Pending'");
+$res = mysqli_query($conn, "SELECT COUNT(*) AS total FROM returns WHERE status IN ('Requested','Under Inspection','Refund/Replacement Approved','Pending','Approved')");
 if ($res) {
     $row = mysqli_fetch_assoc($res);
     $returnOpen = $row['total'];

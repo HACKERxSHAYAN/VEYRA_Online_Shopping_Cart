@@ -22,6 +22,12 @@ if($_SERVER['REQUEST_METHOD']=='POST'){
             if($check && mysqli_num_rows($check)>0){
                 $order_info=mysqli_fetch_assoc($check); $old=$order_info['order_status'];
                 if($old!=$new_status){
+                    if($old=='Cancelled'){
+                        $error='Cancelled orders cannot be reactivated through the order status override. Use a new order if the customer needs to purchase again.';
+                    } elseif($old=='Delivered' && $new_status=='Cancelled'){
+                        $error='Delivered orders cannot be force-cancelled because delivery has already been completed.';
+                    }
+                    if($error==''){
                     mysqli_begin_transaction($conn); $ok=true;
                     if($new_status=='Cancelled' && $old!='Cancelled' && $old!='Delivered'){
                         $items=mysqli_query($conn,"SELECT product_id,quantity FROM order_items WHERE order_id=$order_id FOR UPDATE");
@@ -37,6 +43,7 @@ if($_SERVER['REQUEST_METHOD']=='POST'){
                         audit_log($conn,'admin_order_override','order',$order_id,'Admin changed order #'.$order_info['order_number'].' from '.$old.' to '.$new_status.'.');
                         mysqli_commit($conn); $message='Administrator override applied.';
                     }else{mysqli_rollback($conn);$error='The status override could not be completed safely.';}
+                    }
                 }else{$message='Order is already at that status.';}
             }else{$error='Order not found.';}
         }else{$error='Invalid order status.';}

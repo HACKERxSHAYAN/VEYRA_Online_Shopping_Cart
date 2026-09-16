@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $error = "A return/replacement request is available only for delivered orders.";
                 } else {
                     // Check if a request is already active
-                    $already_query = "SELECT id FROM returns WHERE order_id = '$orderId' AND user_id = '$user_id' AND (status = 'Pending' OR status = 'Approved') LIMIT 1";
+                    $already_query = "SELECT id FROM returns WHERE order_id = '$orderId' AND user_id = '$user_id' AND status IN ('Requested','Under Inspection','Refund/Replacement Approved','Pending','Approved') LIMIT 1";
                     $already_result = mysqli_query($conn, $already_query);
 
                     if ($already_result && mysqli_num_rows($already_result) > 0) {

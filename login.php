@@ -161,6 +161,7 @@ $isRegistered = isset($_GET['registered']);
             var btn = document.getElementById('passwordToggle');
             var input = document.getElementById('password');
             if (!btn || !input) return;
+            btn.dataset.passwordToggleReady = '1';
             btn.addEventListener('click', function () {
                 var show = input.type === 'password';
                 input.type = show ? 'text' : 'password';

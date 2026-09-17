@@ -1,8 +1,8 @@
-# VEYRA — Implementation Pass
+# VEYRA — Implementation Procedure
 
 This pass extends the existing VEYRA project without changing the established visual theme or color system.
 
-## Main changes
+## Main changes for VEYRA
 
 - Public guest product browsing with server-side search, category filter, and sorting.
 - Customer cart stock validation, wishlist save-from-cart, and database-backed quantity checks.

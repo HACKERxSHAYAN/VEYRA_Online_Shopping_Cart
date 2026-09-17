@@ -68,7 +68,6 @@ if ($conn) {
         </div>
     </div>
 
-    <!-- 2. Hero -->
     <header class="section-padding text-center mt-5" style="background:radial-gradient(circle at 50% 20%,#3a1023 0%,#1b0a14 42%,#0d0a10 100%);padding-top:125px;padding-bottom:105px;">
         <div class="container">
             <span class="badge badge-veyra-secondary mb-3">VEYRA ONLINE SHOPPING CART</span>
@@ -89,7 +88,6 @@ if ($conn) {
         </div>
     </header>
 
-    <!-- 3. Trust Strip -->
     <section class="py-4 border-top border-bottom border-secondary border-opacity-25 bg-dark">
         <div class="container">
             <div class="row text-center g-4">
@@ -101,7 +99,6 @@ if ($conn) {
         </div>
     </section>
 
-    <!-- 4. Why VEYRA -->
     <section id="why-veyra" class="section-padding container">
         <div class="text-center mb-5">
             <span class="badge badge-veyra-secondary">WHY CHOOSE VEYRA</span>

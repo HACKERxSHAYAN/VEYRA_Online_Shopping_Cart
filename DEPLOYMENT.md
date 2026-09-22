@@ -1,6 +1,6 @@
-# VEYRA — Beast Deployment Guide
+# VEYRA - Best Deployment Guide:
 
-## Stack kept intact
+## Stack kept intact:
 - PHP 8.8
 - MySQL
 - MySQLi
@@ -8,7 +8,7 @@
 - Vanilla JavaScript + jQuery where the original project used it
 - Existing database schema and existing role portals
 
-## Local deployment
+## Local deployment:
 1. Put `VEYRA_Online_Shopping` inside XAMPP `htdocs`.
 2. Start Apache and MySQL.
 3. Create a database named `online_shopping`.
@@ -16,7 +16,7 @@
 5. Confirm `config/db_connect.php` matches the host/user/password on the target server.
 6. Open `http://localhost/VEYRA_Online_Shopping/`.
 
-## Main public pages
+## Main public pages:
 - `index.php` — premium home/landing page
 - `about.php` — brand/story/architecture
 - `contact.php` — feedback/contact form backed by MySQL `feedback`
@@ -27,7 +27,7 @@
 - `login.php` — role-based login
 - `register.php` — customer registration
 
-## Customer
+## Customer:
 - dashboard
 - shop
 - product detail
@@ -38,11 +38,11 @@
 - feedback/returns
 - wishlist
 
-## Employee
+## Employee:
 - dashboard
 - order/dispatch management
 
-## Admin
+## Admin:
 - dashboard
 - product management
 - employee management
@@ -50,5 +50,5 @@
 - customer management
 - records
 
-## Production notes
+## Production notes:
 The application is designed for a normal PHP/MySQL hosting workflow (such as shared PHP hosting or a VPS). Vercel is not the primary deployment target for this procedural PHP + MySQL application unless a separate PHP-compatible hosting architecture is used. Production credentials, HTTPS, backups, mail delivery, payment-gateway credentials and server permissions must be configured for the real deployment environment. For production PHP applications, keep debug output disabled and optimize/cache the application according to the framework/runtime being used.

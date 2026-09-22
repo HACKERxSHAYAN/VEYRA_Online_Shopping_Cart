@@ -1,8 +1,8 @@
-# VEYRA — Implementation Procedure
+# VEYRA - Implementation Procedures:
 
 This pass extends the existing VEYRA project without changing the established visual theme or color system.
 
-## Main changes for VEYRA
+## Main changes for VEYRA:
 
 - Public guest product browsing with server-side search, category filter, and sorting.
 - Customer cart stock validation, wishlist save-from-cart, and database-backed quantity checks.
@@ -21,18 +21,18 @@ This pass extends the existing VEYRA project without changing the established vi
 - Optional audit logging added through `audit_logs` and used on important actions.
 - Category seed data added so product management has usable categories in a clean database.
 
-## Verification performed here
+## Verification performed here:
 
 - All PHP files pass `php -l` syntax validation.
 - JavaScript files pass Node syntax validation.
 - The package was inspected and modified from the supplied project source.
 
-## Important runtime limitation
+## Important runtime limitation:
 
 I do not have a MySQL/MariaDB PHP driver in this execution environment, so I cannot honestly claim that a live XAMPP/MySQL runtime test was performed here. The SQL/PHP integration should therefore still be tested in the target XAMPP environment before academic submission.
 
 
-## Strict development baseline
+## Strict development baseline:
 
 - The project now uses procedural PHP + MySQLi only.
 - No PDO, classes, namespaces, ORMs, Composer packages or custom OOP architecture were introduced.
@@ -42,7 +42,7 @@ I do not have a MySQL/MariaDB PHP driver in this execution environment, so I can
 - Persistent order status history and notification tables support the operational dashboards.
 
 
-## Final operational lifecycle
+## Final operational lifecycle:
 
 Customer places an order as `Pending` -> Employee `Claim` assigns the delivery record -> Employee `Process` changes the order to `Processing` -> Employee `Dispatch` changes it to `Dispatched` (payment must be cleared for prepaid methods) -> Employee `Out for Delivery` changes it to `Out for Delivery` -> Employee `Delivered` closes the delivery. Every employee status change is checked against the logged-in employee's assignment and written to status history/audit logging.
 

@@ -1,7 +1,3 @@
--- phpMyAdmin SQL Dump
--- version 5.2.1
--- https://www.phpmyadmin.net/
---
 -- Host: 127.0.0.1
 -- Generation Time: Aug 24, 2026 at 12:35 PM
 -- Server version: 10.4.32-MariaDB

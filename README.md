@@ -36,7 +36,7 @@
 
 <br><hr><br>
 
-## 🌟 Project Overview
+## 🌟 Project Overview:
 
 **VEYRA** is a complete, shift-ready luxury e-commerce web application created as an academic e-project showcase. The core goal of VEYRA is to combine a modern storefront with dual operational backend hubs—without relying on heavy frameworks, Object-Oriented Programming (OOP), PDO wrappers, or complex ORMs.
 
@@ -44,7 +44,7 @@ The entire codebase is written using **pure procedural PHP and native `mysqli` f
 
 <br>
 
-## 🎨 Design System & Color Palette
+## 🎨 Design System & Color Palette:
 
 VEYRA utilizes a dark glassmorphism layout layered over ambient radial gradients, deep burgundy accents, and champagne gold typography:
 
@@ -58,7 +58,7 @@ VEYRA utilizes a dark glassmorphism layout layered over ambient radial gradients
 
 <br>
 
-## ⚡ Tech Stack
+## ⚡ Tech Stack:
 
 * **Backend Scripting:** PHP 8.x (Pure Procedural Execution, Global Session Management)
 * **Database Driver:** MySQLi (Procedural `mysqli_connect`, `mysqli_query`, `mysqli_fetch_assoc`)
@@ -70,7 +70,7 @@ VEYRA utilizes a dark glassmorphism layout layered over ambient radial gradients
 
 <br>
 
-## 🔑 User Roles & Portals
+## 🔑 User Roles & Portals:
 
 VEYRA divides store operations across three distinct user roles with dedicated subdirectories:
 

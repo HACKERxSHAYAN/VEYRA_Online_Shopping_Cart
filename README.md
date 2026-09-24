@@ -36,7 +36,7 @@
 
 <br><hr><br>
 
-## 🌟 Project Overview:
+## 🌟 Project Overview Showcase:
 
 **VEYRA** is a complete, shift-ready luxury e-commerce web application created as an academic e-project showcase. The core goal of VEYRA is to combine a modern storefront with dual operational backend hubs—without relying on heavy frameworks, Object-Oriented Programming (OOP), PDO wrappers, or complex ORMs.
 
@@ -44,7 +44,7 @@ The entire codebase is written using **pure procedural PHP and native `mysqli` f
 
 <br>
 
-## 🎨 Design System & Color Palette:
+## 🎨 Design System & Color Palettes:
 
 VEYRA utilizes a dark glassmorphism layout layered over ambient radial gradients, deep burgundy accents, and champagne gold typography:
 

@@ -8,7 +8,7 @@
 
   <p align="center">
     <b>A full-stack luxury e-commerce engine built with pure procedural PHP 8.x and MySQLi.</b><br>
-    Features dual operational dashboards, real-time logistics dispatch, and an ultra-modern dark glassmorphism UI.
+    Features dual operational dashboards, real-time logistics dispatch, and an ultra-modern with dark glassmorphism UI.
   </p>
 
   <br>
